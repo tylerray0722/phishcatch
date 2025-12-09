@@ -22,6 +22,7 @@ import {
   DomainType,
   AlertTypes,
   PasswordHash,
+  Event,
 } from './types'
 import { hashAndSavePassword as hashAndSavePassword, saveUsername, getHashDataIfItExists, removeHash } from './lib/userInfo'
 import { checkDOMHash, saveDOMHash } from './lib/domhash'
@@ -31,6 +32,7 @@ import { getDomainType } from './lib/getDomainType'
 import { getHostFromUrl } from './lib/getHostFromUrl'
 import { timedCleanup } from './lib/timedCleanup'
 import { addNotitication, handleNotificationClick } from './lib/handleNotificationClick'
+import { logEvent } from './lib/logEvent'
 
 export async function receiveMessage(message: PageMessage): Promise<void> {
   switch (message.msgtype) {
@@ -57,6 +59,9 @@ export async function receiveMessage(message: PageMessage): Promise<void> {
       const content = <DomstringContent>message.content
       void checkDOMHash(content.dom, content.url)
       break
+    }
+    case 'logevent': {
+      logEvent(<Event>message.content)
     }
   }
 }

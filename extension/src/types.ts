@@ -39,8 +39,8 @@ export enum UrlSanitizationEnum {
 }
 
 export interface PageMessage {
-  msgtype: 'username' | 'password' | 'debug' | 'domstring'
-  content: PasswordContent | UsernameContent | DomstringContent | string
+  msgtype: 'username' | 'password' | 'debug' | 'domstring' | 'logevent'
+  content: PasswordContent | UsernameContent | DomstringContent | Event | string
 }
 
 export interface PasswordContent {
@@ -144,4 +144,9 @@ export interface NotificationData {
   id: string
   hash: string
   url: string
+}
+
+export interface Event {
+  eventType: string
+  eventDetails: Record<string, string>
 }

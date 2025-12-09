@@ -148,6 +148,32 @@ async function checkIfUrlBanned() {
   }
 }
 
+function handlePromptKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    chrome.runtime.sendMessage({
+      msgtype: 'logevent',
+      content: {
+        eventType: 'chatgpt_prompt_submitted',
+        eventDetails: {
+          promptText: document.getElementById('prompt-textarea')!.innerHTML,
+        }
+      },
+    })
+  }
+}
+
+function handleSubmitButtonClick() {
+  chrome.runtime.sendMessage({
+    msgtype: 'logevent',
+    content: {
+      eventType: 'chatgpt_prompt_submitted',
+      eventDetails: {
+        prompt: document.getElementById('prompt-textarea')!.innerHTML,
+      }
+    },
+  })
+}
+
 ready(() => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   setTimeout(async () => {
@@ -158,6 +184,32 @@ ready(() => {
     } else if ((await getDomainType(window.location.hostname)) === DomainType.DANGEROUS) {
       document.addEventListener('input', inputChangedTrigger, false)
       void checkDomHash()
+    }
+
+    if (window.location.hostname === 'chatgpt.com') {
+      let keydownListenerAddedToPrompt = false
+      let clickListenerAddedToSubmitButton = false
+        
+      const observer = new MutationObserver(() => {
+        const prompt = document.getElementById('prompt-textarea')
+        const submitButton = document.getElementById('composer-submit-button')
+
+        if (prompt && !keydownListenerAddedToPrompt) {
+          prompt.addEventListener('keydown', handlePromptKeydown)
+          keydownListenerAddedToPrompt = true
+        } else if (!prompt && keydownListenerAddedToPrompt) {
+          keydownListenerAddedToPrompt = false
+        }
+
+        if (submitButton && !clickListenerAddedToSubmitButton) {
+          submitButton.addEventListener('click', handleSubmitButtonClick)
+          clickListenerAddedToSubmitButton = true
+        } else if (!submitButton && clickListenerAddedToSubmitButton) {
+          clickListenerAddedToSubmitButton = false
+        }
+      })
+
+      observer.observe(document.body, { childList: true, subtree: true })
     }
   }, 1500)
 })
