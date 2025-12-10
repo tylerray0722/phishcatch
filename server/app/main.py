@@ -48,6 +48,9 @@ class AlertModel(BaseModel):
     suspectedHost: Optional[str] = 'null'
     clientId: str
 
+class Event(BaseModel):
+    eventType: str
+    eventDetails: Optional[dict] = None
 
 ###############################################################################
 # Status endpoint. Used to test connection
@@ -115,8 +118,23 @@ def alert(alert: AlertModel, request: Request, response: Response):
 
     return {"status": "alert success"}
 
+@app.post("/log")
+def log_event(event: Event, request: Request, response: Response):
+    logging.info("Received event")
+    
+    message = f"ip={request.client.host} eventType={event.eventType} "
+    message += f"eventTimestamp={friendly_timestamp(datetime.now().timestamp() * 1000)} "
+    
+    if event.eventDetails:
+        for key, value in event.eventDetails.items():
+            message += f"{key}={value} "
+    
+    logging.info(message)
+
+    return {"status": "log success"}
+
 def friendly_timestamp(timestamp):
-    datetime.fromtimestamp(timestamp / 1000).isoformat()
+    return datetime.fromtimestamp(timestamp / 1000).isoformat()
 
 def slack_alert_handler(message: str):
     if webhook_url is None:
